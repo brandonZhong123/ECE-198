@@ -16,12 +16,14 @@
 // Select corresponding board in Arduino IDE as well.
 #define USE_R4_12_BIT 1
 const uint8_t Y_PIN=A1;
+// Keep detector thresholds in 10-bit units on either supported board.
 const float ADC_SCALE=USE_R4_12_BIT ? 0.25f : 1.0f;
 const uint32_t SAMPLE_MS=50; // 20Hz leaves time for OLED's blocking transfer.
 Adafruit_SSD1306 display(128,64,&Wire,-1);
 YRepCounter counter;
 bool oledReady=false;
 uint32_t lastSample=0,lastDraw=0;
+// Refresh only five times per second to leave time for sensor sampling.
 void drawCount(){
  if(!oledReady)return;
  display.clearDisplay();display.setTextColor(SSD1306_WHITE);
@@ -35,14 +37,17 @@ void setup(){
  analogReadResolution(12);
 #endif
  pinMode(Y_PIN,INPUT);
+ // Probe the prewired OLED; serial counting still runs if it is absent.
  Wire.begin();Wire.beginTransmission(0x3C);
  if(Wire.endTransmission()==0)
   oledReady=display.begin(SSD1306_SWITCHCAPVCC,0x3C);
  drawCount();
 }
 void loop(){
+ // Optional reset; counting does not require a serial connection.
  while(Serial.available())if(Serial.read()=='r')counter.reset();
  uint32_t now=millis();
+ // Schedule using elapsed time: skip missed slots rather than fake samples.
  if(now-lastSample>=SAMPLE_MS){
   lastSample=now;
   if(counter.update(analogRead(Y_PIN)*ADC_SCALE,now)){

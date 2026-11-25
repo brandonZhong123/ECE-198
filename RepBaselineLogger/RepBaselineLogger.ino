@@ -1,4 +1,4 @@
-/* UNO R3 or R4 Minima + Grove ADXL335: X=A0, Y=A1, Z=A3.
+/* UNO R3 or R4 Minima + Grove ADXL335: X=A3, Y=A1, Z=A0.
    Power: sensor VCC=3.3V, GND=GND. See README.
    A2 is reserved for the shield knob; do not connect an axis there.
    Libraries: Adafruit GFX and Adafruit SSD1306 (install dependencies).
@@ -47,9 +47,9 @@ void drawScreen(bool active) {
     display.println("Preview paused");
     display.println("Send s to stop");
   } else {
-    display.print("X A0: "); display.println(analogRead(X_PIN));
+    display.print("X A3: "); display.println(analogRead(X_PIN));
     display.print("Y A1: "); display.println(analogRead(Y_PIN));
-    display.print("Z A3: "); display.println(analogRead(Z_PIN));
+    display.print("Z A0: "); display.println(analogRead(Z_PIN));
     display.println("r rest g full p part");
     display.println("n other | s stop");
   }
